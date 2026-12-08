@@ -137,8 +137,8 @@ check).
   Linux, so the OS-neutral claim is exercised, not just asserted; the
   Harmony patches themselves need a game install and are covered on Linux
 - `make test` additionally needs `shellcheck`, `ruff` (pinned install:
-  `uv tool install ruff==0.16.4`; config in `ruff.toml`), `mypy` (pinned install:
-  `uv tool install mypy==2.1.0`; config in `mypy.ini`), and Python 3
+  `uv tool install ruff==0.16.4`; config in `ruff.toml`), `ty` (pinned install:
+  `uv tool install ty==1.3.0`; config in `ty.toml`), and Python 3
   (CI installs the pinned linters itself; the SDK comes from `global.json`)
 - Requires `0_TFP_Harmony` installed in the game's `Mods/` (the Harmony runtime
   the patches load through)
@@ -162,8 +162,8 @@ check).
   restore is not hash-locked (the .NET 8 SDK the repo pins has no tool lock
   file), so it needs the network and a reviewed version bump. `make test` does
   not use it
-- The lint gate fetches ruff and mypy at the exact `RUFF_VERSION` /
-  `MYPY_VERSION` in the [Makefile](Makefile), and `make lint` refuses any
+- The lint gate fetches ruff and ty at the exact `RUFF_VERSION` /
+  `TY_VERSION` in the [Makefile](Makefile), and `make lint` refuses any
   other version, but their transitive dependencies resolve from PyPI at install
   time and are not hash-pinned. They lint the source only; nothing they produce
   ships
