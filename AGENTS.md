@@ -1,6 +1,6 @@
 # AGENTS.md - 7dtd-server-optimizer (EfficientServer)
 
-Harmony optimization mod for **7 Days to Die** dedicated servers (target **V3.1.0**).
+Harmony optimization mod for **7 Days to Die** dedicated servers (target **V3.4.0**).
 Owns only reviewed runtime optim patches. Sibling projects own measurement and load.
 
 Workspace root guide: [`hordeforge/.github` MODDING_BEST_PRACTICES.md](https://github.com/hordeforge/.github/blob/main/MODDING_BEST_PRACTICES.md)
@@ -31,7 +31,7 @@ Default config: `DedicatedOnly: true`. Do not turn this into a client overhaul, 
 ## Build / install
 
 ```bash
-make test   # every CI gate: shellcheck + ruff check/format + mypy + script syntax + .NET unit tests + config harness + doc/version consistency
+make test   # every CI gate: shellcheck + ruff check/format + ty + script syntax + .NET unit tests + config harness + doc/version consistency
 make build
 make install DS="/path/to/7 Days to Die Dedicated Server"
 make run DS="/path/to/7 Days to Die Dedicated Server"
@@ -97,3 +97,7 @@ mono bin/legacy/DumpGmUpdate.exe "$DS/7DaysToDieServer_Data/Managed/Assembly-CSh
 ```
 
 Human synthesis belongs in `../7dtd-engine-research/docs/` or `docs/`, never as optim product narrative inside dump folders. Automated check: `../7dtd-engine-research/tools/tests/test_re_dump_regen.py` (needs dedicated install + mcs/mono).
+
+## Python type checking
+
+Use `ty` for local Python type checking. Run `uvx ty check` on the relevant paths from the project root, or `uv run ty check` if the project already pins `ty`.

@@ -22,7 +22,7 @@ sibling `7dtd-loadgen` for repeatable clients.
 
 ## Modding best practices
 
-See the canonical **[HordeForge 7DTD Modding Best Practices Guide](https://github.com/hordeforge/.github/blob/main/MODDING_BEST_PRACTICES.md)** for engine load order rules, EAC-off requirements, `ModInfo.xml` specifications, and V3.1.0 compatibility notes.
+See the canonical **[HordeForge 7DTD Modding Best Practices Guide](https://github.com/hordeforge/.github/blob/main/MODDING_BEST_PRACTICES.md)** for engine load order rules, EAC-off requirements, `ModInfo.xml` specifications, and V3.4.0 compatibility notes.
 
 ```bash
 make help        # every target, grouped: contributor loop vs game-backed
@@ -103,10 +103,26 @@ Sibling-repo research (private workspace, not on the public GitHub page):
 
 ## Supported versions and troubleshooting
 
-**Game pin:** 7 Days to Die **V3.1.0 (b14)** dedicated. Built against the live
+**Game pin:** 7 Days to Die **V3.4.0 (b10)** dedicated. Built against the live
 `Assembly-CSharp.dll` at build time (dedicated `7DaysToDieServer_Data/Managed`
 first, client fallback), so a Steam update that changes the assembly is a
-supported retarget: rebuild with `make build` and reinstall.
+supported retarget: rebuild with `make build` and reinstall. The V3.4.0 retarget
+re-checked every patch target against the V3.4.0 IL tables: all 19 declarations
+are unchanged and every patch target body is byte-identical to b18, including
+`gmUpdate` (IL 638) and `Chunk.write` (IL 605). The only tracked body that moved
+is `SaveAndCleanupWorld` (502 -> 501, not a patch target), which loses the stock
+`DynamicMeshManager.OnWorldUnload()` call. The mod builds clean against the
+V3.4.0 assembly and was loaded live on a stock V3.4.0 server on 2026-11-05:
+`init OK. matched methods=22`, no MISSING TARGET, and `es status` reported the
+live counters. The dynamic-mesh budget group has no effect on this build: the
+subsystem has no server-side call site, so the new probe reports `updates=0`
+and the mod logs `mesh budgets are inert` after 1200 frames instead of claiming
+the lever applied. The 120 s idle APM pair and the loaded-play campaigns were
+not re-run on V3.4.0, so the b18 idle pair and the b14-era RESULTS and
+V310_APM_BASELINE numbers stay historical (see
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) -> V3.4.0 b10 target
+re-verification and [`docs/RESULTS.md`](docs/RESULTS.md) -> V3.4.0 application
+check).
 
 **Toolchain:**
 - .NET SDK pinned by [`global.json`](global.json) (8.0.4xx band,
@@ -121,8 +137,8 @@ supported retarget: rebuild with `make build` and reinstall.
   Linux, so the OS-neutral claim is exercised, not just asserted; the
   Harmony patches themselves need a game install and are covered on Linux
 - `make test` additionally needs `shellcheck`, `ruff` (pinned install:
-  `uv tool install ruff==0.16.4`; config in `ruff.toml`), `mypy` (pinned install:
-  `uv tool install mypy==2.1.0`; config in `mypy.ini`), and Python 3
+  `uv tool install ruff==0.16.4`; config in `ruff.toml`), `ty` (pinned install:
+  `uv tool install ty==1.3.0`; config in `ty.toml`), and Python 3
   (CI installs the pinned linters itself; the SDK comes from `global.json`)
 - Requires `0_TFP_Harmony` installed in the game's `Mods/` (the Harmony runtime
   the patches load through)
@@ -146,8 +162,8 @@ supported retarget: rebuild with `make build` and reinstall.
   restore is not hash-locked (the .NET 8 SDK the repo pins has no tool lock
   file), so it needs the network and a reviewed version bump. `make test` does
   not use it
-- The lint gate fetches ruff and mypy at the exact `RUFF_VERSION` /
-  `MYPY_VERSION` in the [Makefile](Makefile), and `make lint` refuses any
+- The lint gate fetches ruff and ty at the exact `RUFF_VERSION` /
+  `TY_VERSION` in the [Makefile](Makefile), and `make lint` refuses any
   other version, but their transitive dependencies resolve from PyPI at install
   time and are not hash-pinned. They lint the source only; nothing they produce
   ships

@@ -287,7 +287,7 @@ def _selftest() -> int:
     )
 
     # unknown_json_keys: typo paths at both levels plus wrong-shape values.
-    clean = {"Enabled": False, "AiLod": {"Enabled": True, "FullAiDistSq": 100}}
+    clean: dict[str, object] = {"Enabled": False, "AiLod": {"Enabled": True, "FullAiDistSq": 100}}
     t.check(
         "unknown_json_keys accepts a fully known template",
         unknown_json_keys(schema, clean) == [],

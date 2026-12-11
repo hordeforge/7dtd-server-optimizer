@@ -14,7 +14,7 @@ A release carries one version number, named twice:
   Downloadable zips are named after it minus the leading `v`
   (`EfficientServer-<version>.zip`; `scripts/package.sh` strips the prefix,
   and a modified tree keeps an explicit `-dirty` suffix instead).
-- The **mod version** (`ModInfo.xml` / assembly version, currently `1.19.0`)
+- The **mod version** (`ModInfo.xml` / assembly version, currently `1.22.0`)
   tracks the feature history of the mod itself and is what the server log
   reports at startup (`versions: mod=...`). `scripts/check_version.py` (run by
   `make test`/CI) keeps it identical across source, dist copy, and
@@ -54,6 +54,40 @@ chosen up front:
   scanning for one kind of change finds one list.
 
 ## [Unreleased]
+
+## [1.22.0] - 2026-11-05
+
+Artifact: `EfficientServer-1.22.0.zip`, containing mod version 1.22.0.
+
+### Added
+- Dynamic-mesh liveness detection: two postfix counters on
+  `DynamicMeshManager.Update` and `DynamicMeshServer.Update`, `updates=N` and
+  `inert=no-server-call-site` in `es status`, and a one-shot `mesh budgets are
+  inert` warning after 1200 UpdateTick frames. V3.4.0 removed every server-side
+  dynamic-mesh call site, so the budget lever would otherwise look applied while
+  changing nothing.
+
+### Changed
+- Retarget to 7 Days to Die V3.4.0 b10. All 19 Harmony targets resolve with
+  unchanged declarations and body hashes against the V3.4.0 IL tables; the only
+  tracked body that moved is `SaveAndCleanupWorld` (502 -> 501, not a patch
+  target), which loses the stock `DynamicMeshManager.OnWorldUnload()` call.
+  Loaded live on a stock b10 server: `init OK. matched methods=22`, no MISSING
+  TARGET. The 120 s idle APM pair and loaded-play campaigns were not re-run, so
+  the b18 pair and V3.1.0 campaigns stay historical.
+
+## [1.21.0] - 2026-10-25
+
+Artifact: `EfficientServer-1.21.0.zip`, containing mod version 1.21.0.
+
+### Changed
+- Retarget to 7 Days to Die V3.3.0 b18. All Harmony targets were re-checked
+  against the b18 IL dump and the mod builds clean against the b18 assembly.
+  17 of the 20 compared target bodies are unchanged; `gmUpdate` (631 -> 638 IL),
+  `SaveAndCleanupWorld` (499 -> 502), and `Chunk.write` (601 -> 605) differ.
+  Details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) -> V3.3.0 b18 target
+  re-verification. Live in-game acceptance on b18 has not been run, so the
+  b14-era results and APM baseline remain historical.
 
 ### Fixed
 - The bench config guard names its backup after the owning run's pid

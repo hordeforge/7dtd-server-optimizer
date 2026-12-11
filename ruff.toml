@@ -15,7 +15,7 @@ src = ["scripts"]
 #   must log-and-continue so a failed cleanup never masks the real result, the
 #   same rationale as S110 below. Select it once those handlers narrow.
 # - D (docstrings) / ANN (annotations): docstring coverage is a documentation
-#   convention, and ANN restates what mypy already enforces at
+#   convention, and ANN is handled separately from type checking at
 #   disallow_untyped_defs. N (pep8-naming) has one standing hit, the
 #   deliberate `bloodmoon_profile as B` alias in harness_common.py.
 # The S (bandit) group is selected minus the two rules with standing,

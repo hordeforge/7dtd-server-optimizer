@@ -52,6 +52,7 @@ import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import NoReturn
+from unittest.mock import patch
 
 from cli_common import run_cli
 from selftest_support import Checks
@@ -1220,22 +1221,18 @@ def _selftest() -> int:
         # process while the unlink below removes the name it was opened under:
         # an inode with no name and no way left to close it. Counted through
         # /proc/self/fd, the same host-only walk harness_common uses.
-        real_fdopen = os.fdopen
-
         def wrap_boom(*_args: object, **_kwargs: object) -> NoReturn:
             msg = "descriptor wrap failed"
             raise OSError(msg)
 
         fd_dir = Path("/proc/self/fd")
         fds_open = sum(1 for _ in fd_dir.iterdir())
-        os.fdopen = wrap_boom
-        try:
-            write_atomic(root / "fdleak.json", '{"k": 4}\n')
-            wrap_failed = False
-        except OSError:
-            wrap_failed = True
-        finally:
-            os.fdopen = real_fdopen
+        with patch.object(os, "fdopen", wrap_boom):
+            try:
+                write_atomic(root / "fdleak.json", '{"k": 4}\n')
+                wrap_failed = False
+            except OSError:
+                wrap_failed = True
         t.check("a failed descriptor wrap raises", wrap_failed)
         t.check(
             "a failed descriptor wrap leaks no file descriptor",

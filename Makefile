@@ -53,13 +53,13 @@ endif
 # Bump = reviewed change of this line plus README.md, like global.json's pin.
 RUFF_VERSION := 0.16.4
 
-# Exact mypy pin. Same rationale as RUFF_VERSION: checker behavior diverges
+# Exact ty pin. Same rationale as RUFF_VERSION: checker behavior diverges
 # between versions, so the type gate must be identical on both sides.
-MYPY_VERSION := 2.1.0
+TY_VERSION := 1.3.0
 
 .PHONY: help build build-mcs test lint unit unit-list check-scripts check-scripts-list \
 	preflight-lint preflight-unit preflight-scripts preflight-script scratch coverage install \
-	uninstall run clean package verify-reproducible backup-config ruff-version mypy-version
+	uninstall run clean package verify-reproducible backup-config ruff-version ty-version
 
 # Read by .github/workflows/ci.yml (`make -s ruff-version`) so the pinned
 # version has one source of truth. Printing it here beats a second literal in
@@ -67,8 +67,8 @@ MYPY_VERSION := 2.1.0
 # demands and fails with a version error nobody reads.
 ruff-version:
 	@echo "$(RUFF_VERSION)"
-mypy-version:
-	@echo "$(MYPY_VERSION)"
+ty-version:
+	@echo "$(TY_VERSION)"
 
 # Every gate that can reach Python's tempfile, .NET's Path.GetTempPath or
 # mktemp depends on this. A nonexistent TMPDIR is silently ignored by each of
@@ -102,7 +102,7 @@ help:
 	@echo
 	@echo "  Subset targets for the edit-test loop; each needs only its own tools,"
 	@echo "  and 'make test' is exactly these three in sequence:"
-	@echo "  make lint              shellcheck + ruff check/format + mypy on scripts/"
+	@echo "  make lint              shellcheck + ruff check/format + ty on scripts/"
 	@echo "  make unit              Config.Load/Normalize harness (Source/EfficientServer.Tests)"
 	@echo "  make check-scripts     Python gates: config doc/version, repo_root,"
 	@echo "                         cfg guard and coverage badge (needs python3 only)"
@@ -168,13 +168,13 @@ preflight-lint:
 	  echo "ERROR: make lint needs ruff exactly $(RUFF_VERSION), matching .github/workflows/ci.yml; found $$(ruff --version 2>/dev/null)." >&2; \
 	  echo "  Rule behavior diverges between versions, so CI and local runs must agree:" >&2; \
 	  echo "  uv tool install --force ruff==$(RUFF_VERSION)." >&2; exit 1; fi
-	@if ! command -v mypy >/dev/null 2>&1; then \
-	  echo "ERROR: make lint needs mypy $(MYPY_VERSION) (type gate for scripts/*.py, config in mypy.ini)." >&2; \
-	  echo "  Install the pinned version: uv tool install mypy==$(MYPY_VERSION) and rerun make lint." >&2; exit 127; fi
-	@if [ "$$(mypy --version 2>/dev/null | awk '{print $$2}')" != "$(MYPY_VERSION)" ]; then \
-	  echo "ERROR: make lint needs mypy exactly $(MYPY_VERSION), matching .github/workflows/ci.yml; found $$(mypy --version 2>/dev/null)." >&2; \
+	@if ! command -v ty >/dev/null 2>&1; then \
+	  echo "ERROR: make lint needs ty $(TY_VERSION) (type gate for scripts/*.py, config in ty.toml)." >&2; \
+	  echo "  Install the pinned version: uv tool install ty==$(TY_VERSION) and rerun make lint." >&2; exit 127; fi
+	@if [ "$$(ty --version 2>/dev/null | awk '{print $$2}')" != "$(TY_VERSION)" ]; then \
+	  echo "ERROR: make lint needs ty exactly $(TY_VERSION), matching .github/workflows/ci.yml; found $$(ty --version 2>/dev/null)." >&2; \
 	  echo "  Checker behavior diverges between versions, so CI and local runs must agree:" >&2; \
-	  echo "  uv tool install --force mypy==$(MYPY_VERSION)." >&2; exit 1; fi
+	  echo "  uv tool install --force ty==$(TY_VERSION)." >&2; exit 1; fi
 
 preflight-scripts:
 	@if ! command -v python3 >/dev/null 2>&1; then \
@@ -200,7 +200,7 @@ lint: preflight-lint scratch
 	shellcheck -x $(wildcard $(ROOT)/scripts/*.sh)
 	ruff check $(ROOT)/scripts
 	ruff format --check $(ROOT)/scripts
-	mypy $(ROOT)/scripts
+	ty check $(ROOT)/scripts
 
 # Locked restore: fails when a PackageReference changed without regenerating
 # packages.lock.json, instead of silently floating to newer versions.
