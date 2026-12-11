@@ -47,21 +47,21 @@ jobs:
             Source/EfficientServer/packages.lock.json
             Source/EfficientServer.Tests/packages.lock.json
             .config/dotnet-tools.json
-      # Runners ship shellcheck + python3 but not ruff or mypy. The versions
+      # Runners ship shellcheck + python3 but not ruff or ty. The versions
       # come from the Makefile, which preflight-lint compares against, so a
-      # local bump of RUFF_VERSION/MYPY_VERSION cannot leave CI installing a
+      # local bump of RUFF_VERSION/TY_VERSION cannot leave CI installing a
       # different linter than `make test` demands.
       # SHA-pinned like checkout/setup-dotnet above: a moved v5 tag must not be
       # able to inject code into the pipeline.
-      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Read the pinned linter versions
         id: versions
         run: |
           set -euo pipefail
           echo "ruff=$(make -s ruff-version)" >> "$GITHUB_OUTPUT"
-          echo "mypy=$(make -s mypy-version)" >> "$GITHUB_OUTPUT"
+          echo "ty=$(make -s ty-version)" >> "$GITHUB_OUTPUT"
       - run: uv tool install ruff==${{ steps.versions.outputs.ruff }}
-      - run: uv tool install mypy==${{ steps.versions.outputs.mypy }}
+      - run: uv tool install ty==${{ steps.versions.outputs.ty }}
       - run: make test
 
   windows-harness:
@@ -136,7 +136,7 @@ jobs:
             Source/EfficientServer/packages.lock.json
             Source/EfficientServer.Tests/packages.lock.json
             .config/dotnet-tools.json
-      # No ruff/mypy installs here: make coverage and coverage_badge.py touch
+      # No ruff/ty installs here: make coverage and coverage_badge.py touch
       # neither, unlike the optimizer job above.
       - run: make coverage
       - run: python3 scripts/coverage_badge.py TestResults/coverage.cobertura.xml "$RUNNER_TEMP/coverage.svg"

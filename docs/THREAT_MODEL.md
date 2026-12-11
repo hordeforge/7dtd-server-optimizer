@@ -214,8 +214,8 @@ write APIs under `Source/EfficientServer/`; the only file read is
   `dotnet-coverage` local tool is version-pinned (`.config/dotnet-tools.json`)
   but not hash-pinned, so `make coverage` fetches an unhashed tool graph.
   The lint toolchain is a third unhashed fetch surface: the optimizer job
-  installs ruff and mypy from PyPI at the exact versions in the Makefile
-  (`RUFF_VERSION`, `MYPY_VERSION`, read back by
+  installs ruff and ty from PyPI at the exact versions in the Makefile
+  (`RUFF_VERSION`, `TY_VERSION`, read back by
   `.github/workflows/ci.yml`), but `uv tool install` resolves their transitive
   dependencies at run time and no requirements file with hashes is committed,
   and Dependabot has no ecosystem entry for it. They gate the shipped source

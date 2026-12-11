@@ -13,15 +13,15 @@ Python gates stay Linux, which is what the build tooling targets.
 - .NET SDK, 8.0.4xx band, pinned by [`global.json`](global.json). The Makefile
   picks up a local install from `~/.cache/dotnet-sdk` or `~/.dotnet`
   automatically; otherwise put `dotnet` on `PATH`
-- `shellcheck`, `ruff`, `mypy`, and Python 3 (`make test`)
+- `shellcheck`, `ruff`, `ty`, and Python 3 (`make test`)
 
-`ruff` and `mypy` are pinned to the exact versions `make test` and CI require
-(`make ruff-version`, `make mypy-version`; today `ruff==0.16.4` and
-`mypy==2.1.0`), because rule and checker behavior differs between releases and a
+`ruff` and `ty` are pinned to the exact versions `make test` and CI require
+(`make ruff-version`, `make ty-version`; today `ruff==0.16.4` and
+`ty==1.3.0`), because rule and checker behavior differs between releases and a
 mismatched local run is a false signal either way. Install them in one step:
 
 ```bash
-uv tool install ruff=="$(make -s ruff-version)" mypy=="$(make -s mypy-version)"
+uv tool install ruff=="$(make -s ruff-version)" ty=="$(make -s ty-version)"
 ```
 - A dedicated server install ("7 Days to Die Dedicated Server") only for
   build/install/run/package/verify-reproducible: the mod compiles against the
@@ -43,7 +43,7 @@ only the one your edit touches; each needs just its own tools.
 
 | Target | Covers | Cost on a warm tree | Needs |
 |---|---|---|---|
-| `make lint` | `scripts/*.sh` and `scripts/*.py` | seconds | shellcheck, ruff, mypy |
+| `make lint` | `scripts/*.sh` and `scripts/*.py` | seconds | shellcheck, ruff, ty |
 | `make unit` | `Config.Load/Normalize` and the game-type-free C# modules | ~1 min (builds) | .NET SDK |
 | `make check-scripts` | config doc/version consistency, `repo_root`, cfg guard, APM/animstate parsers, config backup, coverage badge | ~2s | python3 |
 
@@ -85,7 +85,7 @@ acceptance (`docs/FEATURES.md` fidelity checks).
 |---|---|---|---|
 | `shellcheck -x scripts/*.sh` | `make lint` | a shell script has a lint violation | fix the script |
 | `ruff check scripts/` (config in `ruff.toml`) | `make lint` | a Python script has a lint violation (undefined name, unused binding, over-long line, import order) | fix the script; rule groups are added only once the tree passes them |
-| `mypy scripts/` (config in `mypy.ini`) | `make lint` | a Python script fails type checking (missing/contradictory annotations, unreachable code) | fix the annotations or the code they contradict; stricter flags are added only once the tree passes them |
+| `ty check scripts/` (config in `ty.toml`) | `make lint` | a Python script fails type checking (contradictory annotations and invalid operations) | fix the annotations or the code they contradict; stricter flags are added only once the tree passes them |
 | `ruff format --check scripts/` | `make lint` | a Python script is not in `ruff format` output | run `ruff format scripts/` and commit the result; the formatter is the layout authority, so do not hand-tune the wrapping it rewrites |
 | `python3 -m compileall scripts` | `make check-scripts` | a script has a syntax error | fix the script |
 | `dotnet restore --locked-mode` | `make unit` (both package graphs) | you changed a `PackageReference` without regenerating the lockfile | run plain `dotnet restore Source/EfficientServer.Tests` or `dotnet restore Source/EfficientServer` and commit the regenerated `packages.lock.json` with the csproj change |

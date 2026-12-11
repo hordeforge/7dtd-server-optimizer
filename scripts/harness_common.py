@@ -37,7 +37,7 @@ except ModuleNotFoundError:
     # A missing sibling tree is a setup error the operator can act on, so it
     # prints what was looked for instead of a traceback naming an import the
     # caller never wrote. sys.exit is NoReturn, so B stays a plain module
-    # binding for mypy. The entry scripts preflight -h/--help before importing
+    # binding for static analysis. The entry scripts preflight -h/--help before importing
     # this module, so help still works without the sibling.
     sys.exit(
         f"harness_common: bloodmoon_profile not found under "
@@ -47,7 +47,7 @@ except ModuleNotFoundError:
 
 from es_cfg_guard import CFG_ENCODING, ConfigSwap, unique_path, write_atomic
 
-# Public surface of this shared module (mypy no_implicit_reexport: consumers
+# Public surface of this shared module (consumers
 # may import exactly these; B is a deliberate re-export). write_atomic and
 # unique_path stay out: their home is es_cfg_guard, so consumers import them
 # from there rather than through a second spelling of the same name.
