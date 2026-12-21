@@ -1,7 +1,7 @@
 # EfficientServer docs index
 
 Hub for this repository's docs. The [README](../README.md) covers install,
-toolchain, and the measured-impact summary. **Current game pin:** V3.4.0 (b10),
+toolchain, and the measured-impact summary. **Current game pin:** V3.5.0 (b16),
 with the target re-verification table in [ARCHITECTURE](ARCHITECTURE.md).
 
 ## Docs

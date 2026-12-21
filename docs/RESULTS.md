@@ -1,7 +1,7 @@
 # EfficientServer results ledger (minute detail)
 
 **Hub:** [`README.md`](../README.md).  
-**Current pin:** V3.4.0 (b10). Every measurement below was taken on an earlier build (V3.0.1 or V3.1.0 unless noted) and has not been re-measured on V3.4.0.
+**Current pin:** V3.5.0 (b16). Every measurement below was taken on an earlier build (V3.0.1 or V3.1.0 unless noted) and has not been re-measured on V3.5.0.
 V3.1.0 APM: [V310_APM_BASELINE.md](V310_APM_BASELINE.md) moderate 16p + heavy 48p + canonical 64p (004634/005248 mixed) + animator stress 20260803.
 
 Authoritative record of every lever: RE target, mechanism, config knob, IL target,
@@ -13,6 +13,36 @@ A/B session IDs + numbers, and verdict. Companion: graded backlog
 
 All A/B captures: `7dtd-server-apm capture --only all,alloc`, 150 s window, matched load,
 same world/seed, back-to-back restarts. Sessions under `~/.local/share/7dtd-server-apm/`.
+
+## V3.5.0 application check (2026-12-21)
+
+First run on V3.5.0 b16. Stock dedicated, fresh Navezgane world, no client, ES
+1.23.0 Release. The log records
+`versions: mod=1.23.0.0 Assembly-CSharp=0.0.0.0 game=V 3.5.0 (b16)`,
+`init OK. matched methods=22`, and no `MISSING TARGET`. `es status` after 113 s
+reported `dynamicMesh=True(buffer=2 regionMs=2 updates=0
+inert=no-server-call-site)`, `graphUpdatesSkipped=562`, `tickEmaMs=50.0`, and
+only the two known `EnvironmentAudioManager` skip degradations.
+
+The dynamic-mesh budget group stays inert on this build: the engine still has no
+server-side call site, the probes counted zero updates, and the liveness check
+logged `mesh budgets are inert` at uptime 82 s.
+
+Not re-run: the 120 s idle APM pair and every loaded-play campaign. The b18 idle
+pair below and the V3.1.0 campaigns stay the last measured numbers, so the
+GC-guard win (full collections 1 -> 0, worst STW 174.1 -> 0.0 ms) is not
+re-measured on V3.5.0, and entity levers remain unmeasured under load.
+Evidence: `.scratch/live-v350/evidence/server-output.log` sha256
+`b3da5e7e1d5e03cdb9bbd2336c88ec8a680e069fd74740dd7e760f920e8d28ec`,
+`es-status.txt` sha256
+`d839720c021624bde4adb274ca92db7dc1436e7e915b478b68ea3c01213118c0`,
+`install.log` sha256
+`fb122c3de617396119afe191f828c98cf6270b98efffe25bf0d29ca2442ea723`, and
+`commands.txt` sha256
+`470ca2709295e0733151dc7dd23300130852695e3dd1ec6456db20b67b69f49c`.
+Command: `./7DaysToDieServer.x86_64 -logfile server-output.log -batchmode
+-nographics -dedicated -configfile=serverconfig.es.xml`, then `es status` over
+telnet 8090.
 
 ## V3.4.0 application check (2026-11-05)
 
@@ -133,6 +163,7 @@ write-barrier tax.
 | 1.20.0 | Admin/whitelist and `serverconfig*.xml` backup coverage; `ES_CONFIG_PATH` override; unknown config key named at load again; `es animoff`/`es rigoff` gated behind `Diagnostics.AllowFidelityProbes`; GC megapause diagnostic removed |
 | 1.21.0 | Retarget to 7 Days to Die V3.3.0 b18 with all Harmony targets re-checked; bench config-guard backup named after the owning run pid |
 | 1.22.0 | Retarget to 7 Days to Die V3.4.0 b10; dynamic-mesh budget lever detected as inert (probe counters, `es status`, warning) |
+| 1.23.0 | Retarget to 7 Days to Die V3.5.0 b16; all 19 Harmony targets and 4 transpiler anchors held, chunk diagnostics rework recorded |
 
 ---
 
@@ -1002,7 +1033,7 @@ left - the cost is combat-fidelity-bound.
    player-axis walls (450-500p death-spiral) toward linear. New subsystem; rewires
    `NetEntityDistribution` all-pairs interest + `GetClosestPlayer`; desync risk.
 2. **Off-sim `Chunk.write` encode** - the chunk pipeline is 56-60% of tick, but moving
-   the 605-IL encode (V3.4.0 b10 and b18; 601 in the build this section was measured on) off the sim
+   the 605-IL encode (V3.5.0 b16, V3.4.0 b10 and b18; 601 in the build this section was measured on) off the sim
    thread races world state.
 
 **P4 `InitScan` array reuse left this list on 2026-07-20:** it shipped that day as

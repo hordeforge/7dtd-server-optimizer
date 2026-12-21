@@ -27,9 +27,9 @@
 | [`../../7dtd-engine-research/docs/loop/loop.md`](../../7dtd-engine-research/docs/loop/loop.md) | Full dedicated loop map |
 | [`../../7dtd-engine-research/docs/INDEX.md`](../../7dtd-engine-research/docs/INDEX.md) | IL dump index |
 
-Game version pin: **V3.4.0 (b10)** dedicated `Assembly-CSharp` (the inventory below was
-graded on V3.1.0 b14 evidence; targets re-checked against V3.4.0 are marked in
-[`ARCHITECTURE.md`](ARCHITECTURE.md) -> V3.4.0 b10 target re-verification). Do not
+Game version pin: **V3.5.0 (b16)** dedicated `Assembly-CSharp` (the inventory below was
+graded on V3.1.0 b14 evidence; targets re-checked against V3.5.0 and V3.4.0 are marked
+in [`ARCHITECTURE.md`](ARCHITECTURE.md) -> V3.5.0 b16 target re-verification). Do not
 redistribute game IL.
 
 ---
@@ -94,7 +94,7 @@ mode. GC guard/incremental are secondary.
 | B1 | `EAIApproachAndAttackTarget.Update` (**846 IL**) | Dominant combat EAI; **FindPath up to 3×** per Update | Fewer EAI pulses (scale); admission catches path spam | Combat feel |
 | B2 | `EAITaskList.OnUpdateTasks` | Serial task list; IceCoffee parallel failed | Leave serial; reduce **who** runs EAI | - |
 | B3 | `NetEntityDistribution` + `updatePlayerList` (**509**) | Interest refresh distSq&gt;**16**; move if enc Δ≥**2**; **Teleport** if Δ∉±**256**; full **PosAndRot** if Δ∉±**128** or age&gt;**100** ticks; else **RelPosAndRot**; vel if motion²&gt;**0.04** | Raise far thresholds / lower full updates under load | Desync |
-| B4 | `ChunkManager.DetermineChunksToLoad` (**448**) / `SendChunksToClients` (216) | Per UpdateTick server | View distance ops; rare Harmony | Streaming bugs |
+| B4 | `ChunkManager.DetermineChunksToLoad` (**427** in V3.5.0, 448 through V3.4.0) / `SendChunksToClients` (216) | Per UpdateTick server | View distance ops; rare Harmony | Streaming bugs |
 | B5 | `DynamicMeshManager.Update` (404) + `DynamicMeshServer.Update` (**452**) | Peer MB; already ES budgets | Tighter budgets; OnlyPlayerAreas | Pop-in |
 | B6 | `DecoManager.UpdateTick` (330) | Always before server gate; locks + coroutine | Dedicated skip / rate limit deco | World cosmetics |
 | B7 | `WaterSplashCubes.Update` (185) | Always in `OnUpdateTick` | Dedicated skip (like music) | VFX |
@@ -434,7 +434,7 @@ writes were top churn sites at scale). Practical ceiling on this build/hardware:
 |---------|:--------:|:-----:|------|
 | `ConnectionManager.Update` | **O(N^2.27)** | O(N^1.3) | per-connection broadcast |
 | `NetEntityDistribution.OnUpdateEntities` | **O(N^2.26)** | O(N^1.3) | confirms ~O(players×entities) |
-| `ChunkManager.DetermineChunksToLoad` | O(N^1.77) | O(N^0.82) | |
+| `ChunkManager.DetermineChunksToLoad` | O(N^1.77) | O(N^0.82) | 427 IL in V3.5.0 (448 through V3.4.0) |
 | `GameManager.UpdateTick` | O(N^1.67) | O(N^0.7) | frame core |
 | `ChunkManager.SendChunksToClients` | O(N^1.64) | O(N^0.68) | |
 | `AstarManager.UpdateGraphs` | O(N^0.27) | **O(N^1.43)** | only compute section super-linear in *total* |
@@ -591,13 +591,13 @@ Every Grade A/B row anchors a method on the dedicated loop map ([`../../7dtd-eng
 
 | Evidence | Path |
 |---|---|
-| Frame / gmUpdate | `7dtd-engine-research/il/loop-complete-v3.4.0/` |
-| Entity→AI→path | `7dtd-engine-research/il/deep-v3.4.0/` |
-| EAI/MoveHelper constants | `7dtd-engine-research/il/deeper-v3.4.0/` |
-| Large-method scan | `7dtd-engine-research/docs/inventories/opt-scan.md` + `7dtd-engine-research/il/opt-scan-v3.4.0/*_il.txt` |
-| Timer/AIDirector/net bands | `7dtd-engine-research/il/gaps-v3.4.0/` |
-| MB inventory | `7dtd-engine-research/il/frame-entries-v3.4.0/` |
-| Loop notes | `7dtd-engine-research/docs/inventories/loop-complete.md` + `7dtd-engine-research/il/loop-complete-v3.4.0/` |
+| Frame / gmUpdate | `7dtd-engine-research/il/loop-complete-v3.5.0/` |
+| Entity→AI→path | `7dtd-engine-research/il/deep-v3.5.0/` |
+| EAI/MoveHelper constants | `7dtd-engine-research/il/deeper-v3.5.0/` |
+| Large-method scan | `7dtd-engine-research/docs/inventories/opt-scan.md` + `7dtd-engine-research/il/opt-scan-v3.5.0/*_il.txt` |
+| Timer/AIDirector/net bands | `7dtd-engine-research/il/gaps-v3.5.0/` |
+| MB inventory | `7dtd-engine-research/il/frame-entries-v3.5.0/` |
+| Loop notes | `7dtd-engine-research/docs/inventories/loop-complete.md` + `7dtd-engine-research/il/loop-complete-v3.5.0/` |
 
 Regenerate dumps with the RE tooling in `../../7dtd-engine-research/tools/` (see [`../../7dtd-engine-research/tools/README.md`](../../7dtd-engine-research/tools/README.md)). Optim **narrative** lives only under `7dtd-server-optimizer/docs/`.
 

@@ -6,7 +6,8 @@ namespace EfficientServer.Patches
     /// <summary>
     /// Counts invocations of the dynamic-mesh frame updates. The two methods exist
     /// on every build this mod targets, but V3.4.0 removed every server-side call
-    /// site and starts the subsystem only from the console: the methods resolve,
+    /// site (still removed at V3.5.0) and starts the subsystem only from the
+    /// console: the methods resolve,
     /// Harmony patches them, and they simply never run. The mesh-budget lever then
     /// changes statics that nothing reads, which without a counter is
     /// indistinguishable from a working lever. <see cref="Updates"/> is that

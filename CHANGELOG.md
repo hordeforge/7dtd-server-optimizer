@@ -14,7 +14,7 @@ A release carries one version number, named twice:
   Downloadable zips are named after it minus the leading `v`
   (`EfficientServer-<version>.zip`; `scripts/package.sh` strips the prefix,
   and a modified tree keeps an explicit `-dirty` suffix instead).
-- The **mod version** (`ModInfo.xml` / assembly version, currently `1.22.0`)
+- The **mod version** (`ModInfo.xml` / assembly version, currently `1.23.0`)
   tracks the feature history of the mod itself and is what the server log
   reports at startup (`versions: mod=...`). `scripts/check_version.py` (run by
   `make test`/CI) keeps it identical across source, dist copy, and
@@ -54,6 +54,24 @@ chosen up front:
   scanning for one kind of change finds one list.
 
 ## [Unreleased]
+
+## [1.23.0] - 2026-12-21
+
+Artifact: `EfficientServer-1.23.0.zip`, containing mod version 1.23.0.
+
+### Changed
+- Retarget to 7 Days to Die V3.5.0 b16. All 19 Harmony targets resolve and all
+  five transpiler anchors hold. Every patch target body hash matches V3.4.0
+  except `World.EntityActivityUpdate` (IL 229), whose difference is compiler
+  generated lambda field numbering only. `ChunkManager.DetermineChunksToLoad`
+  shrank 448 -> 427 IL instructions (not a patch target) because V3.5.0 removed
+  the per-chunk generation timestamp writes from the server tick path. The
+  chunk regeneration rework changed `ChunkCluster.RegenerateChunk` (149 -> 126
+  IL) and added `UpdateRegenerationDiagnostic`; no patch targets it.
+- Confirm the dynamic-mesh budget group stays inert on a stock V3.5.0 server:
+  the probes count zero updates and `mesh budgets are inert` still fires after
+  1200 UpdateTick frames. Live check: `init OK. matched methods=22`, no MISSING
+  TARGET.
 
 ## [1.22.0] - 2026-11-05
 

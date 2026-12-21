@@ -43,7 +43,7 @@ namespace EfficientServer.Patches
         /// <summary>
         /// One-shot liveness report for the budget lever, called once per
         /// UpdateTick frame from <see cref="TickClockPatch"/>. The dynamic-mesh
-        /// methods resolve on V3.4.0 but nothing on the server calls them, so the
+        /// methods resolve on V3.5.0 but nothing on the server calls them, so the
         /// lever would otherwise look applied while changing nothing. A later
         /// start (console) is reported too, so the pair of lines tells the whole
         /// story: inert after the window, or started and effective.
