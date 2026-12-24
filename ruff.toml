@@ -4,6 +4,10 @@
 # Line length mirrors .editorconfig's repo-wide 100-column cap.
 line-length = 100
 
+# The floor ty.toml checks against. Without it ruff assumes its own default,
+# which moves between releases.
+target-version = "py310"
+
 # Harness scripts import each other directly from scripts/.
 src = ["scripts"]
 

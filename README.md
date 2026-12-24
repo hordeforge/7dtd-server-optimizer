@@ -140,8 +140,8 @@ check).
   Linux, so the OS-neutral claim is exercised, not just asserted; the
   Harmony patches themselves need a game install and are covered on Linux
 - `make test` additionally needs `shellcheck`, `ruff` (pinned install:
-  `uv tool install ruff==0.16.4`; config in `ruff.toml`), `ty` (pinned install:
-  `uv tool install ty==1.3.0`; config in `ty.toml`), and Python 3
+  `uv tool install ruff=="$(make -s ruff-version)"`; config in `ruff.toml`),
+  `uv` (`uv check` runs the pinned `ty`; config in `ty.toml`), and Python 3
   (CI installs the pinned linters itself; the SDK comes from `global.json`)
 - Requires `0_TFP_Harmony` installed in the game's `Mods/` (the Harmony runtime
   the patches load through)

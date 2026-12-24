@@ -214,12 +214,11 @@ write APIs under `Source/EfficientServer/`; the only file read is
   `dotnet-coverage` local tool is version-pinned (`.config/dotnet-tools.json`)
   but not hash-pinned, so `make coverage` fetches an unhashed tool graph.
   The lint toolchain is a third unhashed fetch surface: the optimizer job
-  installs ruff and ty from PyPI at the exact versions in the Makefile
-  (`RUFF_VERSION`, `TY_VERSION`, read back by
-  `.github/workflows/ci.yml`), but `uv tool install` resolves their transitive
+  fetches ruff (`uv tool install`) and ty (`uv check`) at the exact versions
+  in the Makefile (`RUFF_VERSION`, `TY_VERSION`), but resolves any transitive
   dependencies at run time and no requirements file with hashes is committed,
   and Dependabot has no ecosystem entry for it. They gate the shipped source
-  only, and `make test` refuses any other version than the pinned one, so a
+  only, and `make test` runs only the pinned versions, so a
   substituted build fails the gate instead of passing it. Dependabot watches
   the NuGet and action surfaces (`.github/dependabot.yml`).
 - Stale install: `run_server.sh` never builds or installs. It execs whatever

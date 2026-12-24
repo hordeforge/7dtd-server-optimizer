@@ -47,21 +47,19 @@ jobs:
             Source/EfficientServer/packages.lock.json
             Source/EfficientServer.Tests/packages.lock.json
             .config/dotnet-tools.json
-      # Runners ship shellcheck + python3 but not ruff or ty. The versions
-      # come from the Makefile, which preflight-lint compares against, so a
-      # local bump of RUFF_VERSION/TY_VERSION cannot leave CI installing a
-      # different linter than `make test` demands.
+      # Runners ship shellcheck + python3 but not ruff or uv. The ruff
+      # version comes from the Makefile, which preflight-lint compares against,
+      # so a local bump of RUFF_VERSION cannot leave CI installing a different
+      # linter than `make test` demands. `uv check` fetches the TY_VERSION ty.
       # SHA-pinned like checkout/setup-dotnet above: a moved v5 tag must not be
       # able to inject code into the pipeline.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      - name: Read the pinned linter versions
+      - name: Read the pinned ruff version
         id: versions
         run: |
           set -euo pipefail
           echo "ruff=$(make -s ruff-version)" >> "$GITHUB_OUTPUT"
-          echo "ty=$(make -s ty-version)" >> "$GITHUB_OUTPUT"
       - run: uv tool install ruff==${{ steps.versions.outputs.ruff }}
-      - run: uv tool install ty==${{ steps.versions.outputs.ty }}
       - run: make test
 
   windows-harness:
