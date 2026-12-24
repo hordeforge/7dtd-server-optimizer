@@ -55,6 +55,11 @@ chosen up front:
 
 ## [Unreleased]
 
+### Changed
+
+- `make lint` type checks with `uv check`, which fetches the pinned ty 1.5.0, so
+  `make ty-version` is gone. ruff moves to 0.17.8. The mod itself is unchanged.
+
 ## [1.23.0] - 2026-12-21
 
 Artifact: `EfficientServer-1.23.0.zip`, containing mod version 1.23.0.

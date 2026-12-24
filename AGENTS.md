@@ -100,4 +100,4 @@ Human synthesis belongs in `../7dtd-engine-research/docs/` or `docs/`, never as 
 
 ## Python type checking
 
-Use `ty` for local Python type checking. Run `uvx ty check` on the relevant paths from the project root, or `uv run ty check` if the project already pins `ty`.
+`make lint` type checks `scripts/` with `uv check`, which runs the `ty` version pinned as `TY_VERSION` in the Makefile.
